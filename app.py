@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify
 import requests
 import urllib3
 import ssl
+import os
 
 # --- CONFIGURACIÓN DE SEGURIDAD (Tu código original) ---
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -24,7 +25,8 @@ app = Flask(__name__)
 def consultar_sep(payload):
     url = "https://cedulaprofesional.sep.gob.mx/api/solr/profesionista/consultar/byDetalle"
     # Nota: Los tokens de la SEP suelen expirar, asegúrate de mantenerlo actualizado
-    token = "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJMdTM5Nk43RGVHS1Y2RnYwM0pDY0RqVXMwak94ZHVVMWxESTd2X3BYamVnIn0.eyJleHAiOjE4MDMyMzQwMDEsImlhdCI6MTc3MTY5ODAwMSwianRpIjoiN2VmNTk1NjgtMWYzYy00NjFhLTk1ZDMtYzYzZTBiYmNjZDRlIiwiaXNzIjoiaHR0cHM6Ly9kZ3RpY2tleWNsb2FrLnNlcC5nb2IubXgvcmVhbG1zL3JucCIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiI1MzI4YjRjYi04YTM2LTQ4YTgtODIzMi1jNTg4NTQ2ZGY4OTYiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJybnAtYW5ndWxhci1hcHAtcHJvZCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOlsiaHR0cHM6Ly9jZWR1bGFwcm9mZXNpb25hbC5zZXAuZ29iLm14Il0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLXJucCIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6InByb2ZpbGUgZW1haWwgREdUSUNfQVBQTElDQVRJT04iLCJjbGllbnRIb3N0IjoiMTY4LjI1NS4xMDEuNDkiLCJlbWFpbF92ZXJpZmllZCI6ZmFsc2UsInByZWZlcnJlZF91c2VybmFtZSI6InNlcnZpY2UtYWNjb3VudC1ybnAtYW5ndWxhci1hcHAtcHJvZCIsImNsaWVudEFkZHJlc3MiOiIxNjguMjU1LjEwMS40OSIsImNsaWVudF9pZCI6InJucC1hbmd1bGFyLWFwcC1wcm9kIn0.gz6rT2u4q8jWMKeZlFxbBWJ4nrnzUGIXe0G8YBRCU741A9p7VTIdNXF_t8zU5sQzWyn1seUEQPsCNbHSg3MFBJJi4bHFZoYDShEwIHgSAcbb3UrkHMcQ1H2ehnYkZdYeLqOn-Rq5dH6w9JQMnyRckgyF1XqLWaFivnwNEEH07XYfksDOmvghR0t4NaTlcGCXtKJrXXZiN66LHHY54R91f-_9jDx2vXPplttTWa2VoUByyGOGhPjbpk9Jb0MKAgtI71cMX3FQBzi-WvXtWBINfeVpZkD68cyoOyufA61zKJfvr37128jMCx-H94zkdgOfMVWx9O6vxtW-2TWUsNV4Hg"
+    token = os.environ.get("SEP_TOKEN")
+    print(f"Usando token: {token[:10]}...")  # Solo muestra los primeros caracteres para seguridad
 
     
     headers = {
@@ -47,7 +49,9 @@ def consultar_sep(payload):
                 return True
             else:
                 return False
-        return False
+        else:
+            print(f"Error: {response.status_code}: {response.json()}")
+            return False
     except Exception as e:
         print(f"Error: {response.status_code}: {response.text}")
         return False
